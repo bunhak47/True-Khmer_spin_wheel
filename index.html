@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Premium Spin Wheel</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Inter, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc, #eef4ff);
+  color: #111827;
+  padding: 24px;
+}
+
+.app {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.card {
+  background: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 30px;
+  box-shadow: 0 25px 80px rgba(15,23,42,0.12);
+  padding: 30px;
+}
+
+.wheel-card {
+  text-align: center;
+}
+
+h1 {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 22px;
+}
+
+.wheel-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.pointer {
+  position: absolute;
+  top: -10px;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  border-left: 21px solid transparent;
+  border-right: 21px solid transparent;
+  border-top: 36px solid #111827;
+}
+
+canvas {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  box-shadow: 0 25px 70px rgba(37,99,235,0.25);
+}
+
+.spin-btn,
+.toggle-btn,
+.add-btn,
+.close-btn {
+  border: none;
+  cursor: pointer;
+  font-weight: 800;
+  border-radius: 999px;
+}
+
+.spin-btn {
+  margin-top: 22px;
+  padding: 15px 42px;
+  color: white;
+  font-size: 17px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: 0 18px 35px rgba(37,99,235,0.35);
+}
+
+.spin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.result {
+  margin-top: 18px;
+  min-height: 28px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #2563eb;
+}
+
+.toggle-btn {
+  padding: 13px 24px;
+  background: #111827;
+  color: white;
+  margin-bottom: 18px;
+}
+
+.settings {
+  display: none;
+}
+
+.settings.show {
+  display: block;
+}
+
+.form-grid,
+.item {
+  display: grid;
+  grid-template-columns: 1fr 110px 90px 42px;
+  gap: 10px;
+  align-items: center;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.add-btn {
+  margin: 14px 0;
+  width: 100%;
+  padding: 14px;
+  background: #2563eb;
+  color: white;
+}
+
+.total-box {
+  padding: 14px;
+  border-radius: 18px;
+  background: #f1f5f9;
+  margin-bottom: 16px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.total-box span {
+  color: #2563eb;
+}
+
+.item {
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 18px;
+  margin-bottom: 10px;
+}
+
+.delete-btn {
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.chance {
+  grid-column: 1 / -1;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.note {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+  padding: 20px;
+}
+
+.popup-box {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  border-radius: 30px;
+  padding: 36px;
+  text-align: center;
+  box-shadow: 0 35px 100px rgba(0,0,0,0.25);
+}
+
+.popup-box h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.popup-box p {
+  color: #2563eb;
+  font-size: 25px;
+  font-weight: 900;
+  margin-bottom: 24px;
+}
+
+.close-btn {
+  padding: 12px 28px;
+  background: #111827;
+  color: white;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 22px;
+  }
+
+  h1 {
+    font-size: 27px;
+  }
+
+  .form-grid,
+  .item {
+    grid-template-columns: 1fr;
+  }
+
+  .spin-btn {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <section class="card wheel-card">
+    <h1>Premium Spin Wheel</h1>
+    <p class="subtitle">Equal-size wheel with custom winning probability.</p>
+
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="700" height="700"></canvas>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">Spin Wheel</button>
+    <p class="hint">Press Space Bar to spin on desktop/laptop</p>
+    <div class="result" id="resultText"></div>
+  </section>
+
+  <section class="card">
+    <button class="toggle-btn" id="toggleSettingsBtn">Show Settings</button>
+
+    <div class="settings" id="settingsPanel">
+      <h2 style="margin-bottom:16px;">Settings Panel</h2>
+
+      <div class="form-grid">
+        <input type="text" id="nameInput" placeholder="Prize name" />
+        <input type="number" id="weightInput" placeholder="Weight" min="0" />
+        <input type="color" id="colorInput" value="#2563eb" />
+        <div></div>
+      </div>
+
+      <button class="add-btn" id="addBtn">Add Prize</button>
+
+      <div class="total-box">
+        Total Weight: <span id="totalWeight">0</span>
+      </div>
+
+      <div id="itemsList"></div>
+
+      <p class="note">
+        The wheel segments always stay equal. Probability only controls the winning chance.
+        All settings are saved automatically after refresh.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h2>You Won</h2>
+    <p id="popupResult"></p>
+    <button class="close-btn" id="closePopupBtn">Close</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const spinBtn = document.getElementById("spinBtn");
+const resultText = document.getElementById("resultText");
+
+const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
+const settingsPanel = document.getElementById("settingsPanel");
+
+const nameInput = document.getElementById("nameInput");
+const weightInput = document.getElementById("weightInput");
+const colorInput = document.getElementById("colorInput");
+const addBtn = document.getElementById("addBtn");
+
+const itemsList = document.getElementById("itemsList");
+const totalWeightText = document.getElementById("totalWeight");
+
+const popup = document.getElementById("popup");
+const popupResult = document.getElementById("popupResult");
+const closePopupBtn = document.getElementById("closePopupBtn");
+
+const TWO_PI = Math.PI * 2;
+const POINTER_ANGLE = -Math.PI / 2;
+
+let rotation = 0;
+let isSpinning = false;
+
+let prizes = loadPrizes();
+
+function defaultPrizes() {
+  return [
+    { name: "Prize 1", weight: 40, color: "#2563eb" },
+    { name: "Prize 2", weight: 25, color: "#7c3aed" },
+    { name: "Prize 3", weight: 15, color: "#06b6d4" },
+    { name: "Prize 4", weight: 10, color: "#22c55e" },
+    { name: "Prize 5", weight: 7, color: "#f59e0b" },
+    { name: "Prize 6", weight: 3, color: "#ef4444" }
+  ];
+}
+
+function loadPrizes() {
+  const saved = localStorage.getItem("spinWheelPrizes");
+  if (!saved) return defaultPrizes();
+
+  try {
+    const parsed = JSON.parse(saved);
+    return parsed.length >= 2 ? parsed : defaultPrizes();
+  } catch {
+    return defaultPrizes();
+  }
+}
+
+function savePrizes() {
+  localStorage.setItem("spinWheelPrizes", JSON.stringify(prizes));
+}
+
+function normalizeAngle(angle) {
+  angle = angle % TWO_PI;
+  return angle < 0 ? angle + TWO_PI : angle;
+}
+
+function drawWheel() {
+  const center = canvas.width / 2;
+  const radius = center - 16;
+  const segmentAngle = TWO_PI / prizes.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  prizes.forEach((prize, index) => {
+    const start = rotation + index * segmentAngle;
+    const end = start + segmentAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, radius, start, end);
+    ctx.closePath();
+    ctx.fillStyle = prize.color;
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(start + segmentAngle / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px Arial";
+    ctx.fillText(prize.name, radius - 34, 10);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(center, center, 76, 0, TWO_PI);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.stroke();
+
+  ctx.fillStyle = "#111827";
+  ctx.font = "bold 22px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("SPIN", center, center + 8);
+}
+
+function pickWinnerByProbability() {
+  const totalWeight = prizes.reduce((sum, prize) => sum + Number(prize.weight), 0);
+  let random = Math.random() * totalWeight;
+
+  for (let i = 0; i < prizes.length; i++) {
+    random -= Number(prizes[i].weight);
+    if (random <= 0) return i;
+  }
+
+  return prizes.length - 1;
+}
+
+function getPrizeIndexAtPointer() {
+  const segmentAngle = TWO_PI / prizes.length;
+  const localAngle = normalizeAngle(POINTER_ANGLE - rotation);
+  return Math.floor(localAngle / segmentAngle);
+}
+
+function spinWheel() {
+  if (isSpinning) return;
+
+  const totalWeight = prizes.reduce((sum, prize) => sum + Number(prize.weight), 0);
+  if (totalWeight <= 0) {
+    alert("Please set at least one prize with weight greater than 0.");
+    return;
+  }
+
+  isSpinning = true;
+  spinBtn.disabled = true;
+  resultText.textContent = "";
+
+  const winnerIndex = pickWinnerByProbability();
+  const segmentAngle = TWO_PI / prizes.length;
+
+  const winnerCenterAngle = winnerIndex * segmentAngle + segmentAngle / 2;
+  const currentRotation = normalizeAngle(rotation);
+
+  let targetRotation = normalizeAngle(POINTER_ANGLE - winnerCenterAngle);
+  let delta = targetRotation - currentRotation;
+
+  if (delta < 0) delta += TWO_PI;
+
+  const fullSpins = 6 + Math.floor(Math.random() * 3);
+  const finalRotation = rotation + fullSpins * TWO_PI + delta;
+
+  const startRotation = rotation;
+  const duration = 5200;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    const easeOut = 1 - Math.pow(1 - progress, 4);
+
+    rotation = startRotation + (finalRotation - startRotation) * easeOut;
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = normalizeAngle(finalRotation);
+      drawWheel();
+
+      const landedIndex = getPrizeIndexAtPointer();
+      const winner = prizes[landedIndex].name;
+
+      resultText.textContent = `Result: ${winner}`;
+      showPopup(winner);
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function updatePanel() {
+  itemsList.innerHTML = "";
+
+  const totalWeight = prizes.reduce((sum, prize) => sum + Number(prize.weight), 0);
+  totalWeightText.textContent = totalWeight;
+
+  prizes.forEach((prize, index) => {
+    const chance = totalWeight > 0
+      ? ((Number(prize.weight) / totalWeight) * 100).toFixed(1)
+      : 0;
+
+    const item = document.createElement("div");
+    item.className = "item";
+
+    item.innerHTML = `
+      <input type="text" value="${prize.name}" onchange="updatePrize(${index}, 'name', this.value)" />
+      <input type="number" min="0" value="${prize.weight}" onchange="updatePrize(${index}, 'weight', this.value)" />
+      <input type="color" value="${prize.color}" onchange="updatePrize(${index}, 'color', this.value)" />
+      <button class="delete-btn" onclick="deletePrize(${index})">×</button>
+      <div class="chance">Winning chance: ${chance}%</div>
+    `;
+
+    itemsList.appendChild(item);
+  });
+}
+
+function updatePrize(index, field, value) {
+  if (field === "weight") {
+    value = Math.max(0, Number(value));
+  }
+
+  prizes[index][field] = value;
+  savePrizes();
+  updatePanel();
+  drawWheel();
+}
+
+function addPrize() {
+  const name = nameInput.value.trim();
+  const weight = Number(weightInput.value);
+  const color = colorInput.value;
+
+  if (!name) {
+    alert("Please enter a prize name.");
+    return;
+  }
+
+  if (weight < 0 || isNaN(weight)) {
+    alert("Please enter a valid weight.");
+    return;
+  }
+
+  prizes.push({ name, weight, color });
+
+  nameInput.value = "";
+  weightInput.value = "";
+
+  savePrizes();
+  updatePanel();
+  drawWheel();
+}
+
+function deletePrize(index) {
+  if (prizes.length <= 2) {
+    alert("Please keep at least 2 prizes.");
+    return;
+  }
+
+  prizes.splice(index, 1);
+  savePrizes();
+  updatePanel();
+  drawWheel();
+}
+
+function showPopup(result) {
+  popupResult.textContent = result;
+  popup.style.display = "flex";
+}
+
+function closePopup() {
+  popup.style.display = "none";
+}
+
+toggleSettingsBtn.addEventListener("click", () => {
+  settingsPanel.classList.toggle("show");
+
+  toggleSettingsBtn.textContent = settingsPanel.classList.contains("show")
+    ? "Hide Settings"
+    : "Show Settings";
+});
+
+spinBtn.addEventListener("click", spinWheel);
+addBtn.addEventListener("click", addPrize);
+closePopupBtn.addEventListener("click", closePopup);
+
+function closePopup() {
+  popup.style.display = "none";
+}
+
+// Keyboard Controls
+document.addEventListener("keydown", function(event) {
+
+  const activeElement = document.activeElement;
+
+  const isTyping =
+    activeElement &&
+    (
+      activeElement.tagName === "INPUT" ||
+      activeElement.tagName === "TEXTAREA" ||
+      activeElement.tagName === "SELECT"
+    );
+
+  // ESC closes popup
+  if (event.code === "Escape") {
+
+    if (popup.style.display === "flex") {
+      closePopup();
+    }
+
+    return;
+  }
+
+  // Space spins only when user is not typing
+  if (event.code === "Space" && !isTyping) {
+
+    event.preventDefault();
+
+    if (!isSpinning) {
+      spinWheel();
+    }
+  }
+});
+
+
+updatePanel();
+drawWheel();
+</script>
+</body>
+</html>
