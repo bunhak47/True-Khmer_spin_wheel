@@ -12,6 +12,15 @@
   padding: 0;
   font-family: Inter, Arial, sans-serif;
 }
+.move-btn {
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #e0e7ff;
+  color: #2563eb;
+  font-weight: 900;
+  cursor: pointer;
+}
 
 body {
   min-height: 100vh;
@@ -132,7 +141,7 @@ canvas {
 .form-grid,
 .item {
   display: grid;
-  grid-template-columns: 1fr 110px 90px 42px;
+  grid-template-columns: 1fr 110px 90px 42px 42px 42px;
   gap: 10px;
   align-items: center;
 }
@@ -525,8 +534,14 @@ function updatePanel() {
       <input type="text" value="${prize.name}" onchange="updatePrize(${index}, 'name', this.value)" />
       <input type="number" min="0" value="${prize.weight}" onchange="updatePrize(${index}, 'weight', this.value)" />
       <input type="color" value="${prize.color}" onchange="updatePrize(${index}, 'color', this.value)" />
+
+      <button class="move-btn" onclick="movePrize(${index}, -1)">↑</button>
+      <button class="move-btn" onclick="movePrize(${index}, 1)">↓</button>
       <button class="delete-btn" onclick="deletePrize(${index})">×</button>
-      <div class="chance">Winning chance: ${chance}%</div>
+
+      <div class="chance">
+        Position: ${index + 1} | Winning chance: ${chance}%
+      </div>
     `;
 
     itemsList.appendChild(item);
@@ -539,6 +554,20 @@ function updatePrize(index, field, value) {
   }
 
   prizes[index][field] = value;
+  savePrizes();
+  updatePanel();
+  drawWheel();
+}
+
+function movePrize(index, direction) {
+  const newIndex = index + direction;
+
+  if (newIndex < 0 || newIndex >= prizes.length) return;
+
+  const temp = prizes[index];
+  prizes[index] = prizes[newIndex];
+  prizes[newIndex] = temp;
+
   savePrizes();
   updatePanel();
   drawWheel();
