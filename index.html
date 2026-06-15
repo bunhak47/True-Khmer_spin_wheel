@@ -12,15 +12,6 @@
   padding: 0;
   font-family: Inter, Arial, sans-serif;
 }
-.move-btn {
-  height: 42px;
-  border: none;
-  border-radius: 12px;
-  background: #e0e7ff;
-  color: #2563eb;
-  font-weight: 900;
-  cursor: pointer;
-}
 
 body {
   min-height: 100vh;
@@ -33,13 +24,11 @@ body {
   max-width: 1200px;
   margin: auto;
   display: grid;
-  grid-template-columns: 1fr;
   gap: 24px;
 }
 
 .card {
-  background: rgba(255,255,255,0.9);
-  border: 1px solid rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.92);
   border-radius: 30px;
   box-shadow: 0 25px 80px rgba(15,23,42,0.12);
   padding: 30px;
@@ -63,7 +52,7 @@ h1 {
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 20px auto;
+  margin: 22px auto;
 }
 
 .pointer {
@@ -79,25 +68,22 @@ h1 {
 
 canvas {
   width: 100%;
-  max-width: 520px;
+  max-width: 530px;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   box-shadow: 0 25px 70px rgba(37,99,235,0.25);
 }
 
-.spin-btn,
-.toggle-btn,
-.add-btn,
-.close-btn {
+button {
   border: none;
   cursor: pointer;
   font-weight: 800;
-  border-radius: 999px;
 }
 
 .spin-btn {
   margin-top: 22px;
   padding: 15px 42px;
+  border-radius: 999px;
   color: white;
   font-size: 17px;
   background: linear-gradient(135deg, #2563eb, #7c3aed);
@@ -105,7 +91,7 @@ canvas {
 }
 
 .spin-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -125,6 +111,7 @@ canvas {
 
 .toggle-btn {
   padding: 13px 24px;
+  border-radius: 999px;
   background: #111827;
   color: white;
   margin-bottom: 18px;
@@ -141,9 +128,16 @@ canvas {
 .form-grid,
 .item {
   display: grid;
-  grid-template-columns: 1fr 110px 90px 42px 42px 42px;
+  grid-template-columns: 1fr 100px 80px 42px 42px 42px;
   gap: 10px;
   align-items: center;
+}
+
+.logo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 input {
@@ -163,6 +157,7 @@ input:focus {
   margin: 14px 0;
   width: 100%;
   padding: 14px;
+  border-radius: 999px;
   background: #2563eb;
   color: white;
 }
@@ -187,15 +182,19 @@ input:focus {
   margin-bottom: 10px;
 }
 
+.move-btn {
+  height: 42px;
+  border-radius: 12px;
+  background: #e0e7ff;
+  color: #2563eb;
+}
+
 .delete-btn {
   height: 42px;
-  border: none;
   border-radius: 12px;
   background: #fee2e2;
   color: #dc2626;
   font-size: 20px;
-  font-weight: 900;
-  cursor: pointer;
 }
 
 .chance {
@@ -246,6 +245,7 @@ input:focus {
 
 .close-btn {
   padding: 12px 28px;
+  border-radius: 999px;
   background: #111827;
   color: white;
 }
@@ -264,7 +264,8 @@ input:focus {
   }
 
   .form-grid,
-  .item {
+  .item,
+  .logo-grid {
     grid-template-columns: 1fr;
   }
 
@@ -276,11 +277,12 @@ input:focus {
 </head>
 
 <body>
+
 <div class="app">
 
   <section class="card wheel-card">
-    <h1>Premium Spin Wheel</h1>
-    <p class="subtitle">Equal-size wheel with custom winning probability.</p>
+    <h1>True Khmer Spin Wheel</h1>
+    <p class="subtitle">Spin With True Khmer</p>
 
     <div class="wheel-wrap">
       <div class="pointer"></div>
@@ -288,7 +290,7 @@ input:focus {
     </div>
 
     <button class="spin-btn" id="spinBtn">Spin Wheel</button>
-    <p class="hint">Press Space Bar to spin on desktop/laptop</p>
+    <p class="hint">Press Space Bar to spin. Press ESC to close result.</p>
     <div class="result" id="resultText"></div>
   </section>
 
@@ -298,10 +300,17 @@ input:focus {
     <div class="settings" id="settingsPanel">
       <h2 style="margin-bottom:16px;">Settings Panel</h2>
 
+      <div class="logo-grid">
+        <input type="text" id="logoUrlInput" placeholder="Logo/Image URL" />
+        <input type="file" id="logoFileInput" accept="image/*" />
+      </div>
+
       <div class="form-grid">
         <input type="text" id="nameInput" placeholder="Prize name" />
         <input type="number" id="weightInput" placeholder="Weight" min="0" />
         <input type="color" id="colorInput" value="#2563eb" />
+        <div></div>
+        <div></div>
         <div></div>
       </div>
 
@@ -314,8 +323,8 @@ input:focus {
       <div id="itemsList"></div>
 
       <p class="note">
-        The wheel segments always stay equal. Probability only controls the winning chance.
-        All settings are saved automatically after refresh.
+        Settings are saved automatically. Segments stay equal. Weight only controls chance.
+        Use ↑ and ↓ to change prize position on the wheel.
       </p>
     </div>
   </section>
@@ -345,6 +354,9 @@ const weightInput = document.getElementById("weightInput");
 const colorInput = document.getElementById("colorInput");
 const addBtn = document.getElementById("addBtn");
 
+const logoUrlInput = document.getElementById("logoUrlInput");
+const logoFileInput = document.getElementById("logoFileInput");
+
 const itemsList = document.getElementById("itemsList");
 const totalWeightText = document.getElementById("totalWeight");
 
@@ -357,8 +369,16 @@ const POINTER_ANGLE = -Math.PI / 2;
 
 let rotation = 0;
 let isSpinning = false;
+let isPopupOpen = false;
 
 let prizes = loadPrizes();
+let logoImage = new Image();
+let logoSrc = localStorage.getItem("spinWheelLogo") || "";
+
+if (logoSrc) {
+  logoImage.src = logoSrc;
+  logoUrlInput.value = logoSrc;
+}
 
 function defaultPrizes() {
   return [
@@ -373,6 +393,7 @@ function defaultPrizes() {
 
 function loadPrizes() {
   const saved = localStorage.getItem("spinWheelPrizes");
+
   if (!saved) return defaultPrizes();
 
   try {
@@ -424,18 +445,32 @@ function drawWheel() {
     ctx.restore();
   });
 
+  drawCenterLogo(center);
+}
+
+function drawCenterLogo(center) {
   ctx.beginPath();
-  ctx.arc(center, center, 76, 0, TWO_PI);
+  ctx.arc(center, center, 82, 0, TWO_PI);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.lineWidth = 7;
   ctx.strokeStyle = "#e5e7eb";
   ctx.stroke();
 
-  ctx.fillStyle = "#111827";
-  ctx.font = "bold 22px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("SPIN", center, center + 8);
+  if (logoImage.src && logoImage.complete && logoImage.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(center, center, 62, 0, TWO_PI);
+    ctx.clip();
+
+    ctx.drawImage(logoImage, center - 62, center - 62, 124, 124);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("SPIN", center, center + 8);
+  }
 }
 
 function pickWinnerByProbability() {
@@ -457,9 +492,10 @@ function getPrizeIndexAtPointer() {
 }
 
 function spinWheel() {
-  if (isSpinning) return;
+  if (isSpinning || isPopupOpen) return;
 
   const totalWeight = prizes.reduce((sum, prize) => sum + Number(prize.weight), 0);
+
   if (totalWeight <= 0) {
     alert("Please set at least one prize with weight greater than 0.");
     return;
@@ -472,10 +508,20 @@ function spinWheel() {
   const winnerIndex = pickWinnerByProbability();
   const segmentAngle = TWO_PI / prizes.length;
 
-  const winnerCenterAngle = winnerIndex * segmentAngle + segmentAngle / 2;
+  /*
+    Winner is selected by probability.
+    The pointer can land anywhere inside the winning segment,
+    not always exactly in the middle.
+  */
+  const safePadding = segmentAngle * 0.08;
+  const randomInsideSegment =
+    winnerIndex * segmentAngle +
+    safePadding +
+    Math.random() * (segmentAngle - safePadding * 2);
+
   const currentRotation = normalizeAngle(rotation);
 
-  let targetRotation = normalizeAngle(POINTER_ANGLE - winnerCenterAngle);
+  let targetRotation = normalizeAngle(POINTER_ANGLE - randomInsideSegment);
   let delta = targetRotation - currentRotation;
 
   if (delta < 0) delta += TWO_PI;
@@ -490,7 +536,6 @@ function spinWheel() {
   function animate(now) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
-
     const easeOut = 1 - Math.pow(1 - progress, 4);
 
     rotation = startRotation + (finalRotation - startRotation) * easeOut;
@@ -509,7 +554,6 @@ function spinWheel() {
       showPopup(winner);
 
       isSpinning = false;
-      spinBtn.disabled = false;
     }
   }
 
@@ -534,14 +578,10 @@ function updatePanel() {
       <input type="text" value="${prize.name}" onchange="updatePrize(${index}, 'name', this.value)" />
       <input type="number" min="0" value="${prize.weight}" onchange="updatePrize(${index}, 'weight', this.value)" />
       <input type="color" value="${prize.color}" onchange="updatePrize(${index}, 'color', this.value)" />
-
       <button class="move-btn" onclick="movePrize(${index}, -1)">↑</button>
       <button class="move-btn" onclick="movePrize(${index}, 1)">↓</button>
       <button class="delete-btn" onclick="deletePrize(${index})">×</button>
-
-      <div class="chance">
-        Position: ${index + 1} | Winning chance: ${chance}%
-      </div>
+      <div class="chance">Position: ${index + 1} | Winning chance: ${chance}%</div>
     `;
 
     itemsList.appendChild(item);
@@ -613,31 +653,52 @@ function deletePrize(index) {
 function showPopup(result) {
   popupResult.textContent = result;
   popup.style.display = "flex";
+  isPopupOpen = true;
+  spinBtn.disabled = true;
 }
 
 function closePopup() {
   popup.style.display = "none";
+  isPopupOpen = false;
+  spinBtn.disabled = false;
 }
 
 toggleSettingsBtn.addEventListener("click", () => {
   settingsPanel.classList.toggle("show");
-
   toggleSettingsBtn.textContent = settingsPanel.classList.contains("show")
     ? "Hide Settings"
     : "Show Settings";
 });
 
+logoUrlInput.addEventListener("change", () => {
+  const url = logoUrlInput.value.trim();
+  logoSrc = url;
+  localStorage.setItem("spinWheelLogo", logoSrc);
+  logoImage.src = logoSrc;
+});
+
+logoFileInput.addEventListener("change", () => {
+  const file = logoFileInput.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    logoSrc = e.target.result;
+    localStorage.setItem("spinWheelLogo", logoSrc);
+    logoImage.src = logoSrc;
+  };
+
+  reader.readAsDataURL(file);
+});
+
+logoImage.onload = drawWheel;
+
 spinBtn.addEventListener("click", spinWheel);
 addBtn.addEventListener("click", addPrize);
 closePopupBtn.addEventListener("click", closePopup);
 
-function closePopup() {
-  popup.style.display = "none";
-}
-
-// Keyboard Controls
 document.addEventListener("keydown", function(event) {
-
   const activeElement = document.activeElement;
 
   const isTyping =
@@ -648,30 +709,23 @@ document.addEventListener("keydown", function(event) {
       activeElement.tagName === "SELECT"
     );
 
-  // ESC closes popup
   if (event.code === "Escape") {
-
-    if (popup.style.display === "flex") {
-      closePopup();
-    }
-
+    if (isPopupOpen) closePopup();
     return;
   }
 
-  // Space spins only when user is not typing
   if (event.code === "Space" && !isTyping) {
-
     event.preventDefault();
 
-    if (!isSpinning) {
+    if (!isSpinning && !isPopupOpen) {
       spinWheel();
     }
   }
 });
 
-
 updatePanel();
 drawWheel();
 </script>
+
 </body>
 </html>
